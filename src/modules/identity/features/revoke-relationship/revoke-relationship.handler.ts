@@ -1,16 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
-import {
-  AUTHORIZATION_PROVIDER,
-  type AuthorizationProvider,
-} from '../../../shared/domain/authorization/authorization-provider.interface.js';
+import { Injectable } from '@nestjs/common';
+import { AuthorizationProvider } from '../../../shared/domain/authorization/authorization-provider.interface.js';
 import { RevokeRelationshipCommand } from './revoke-relationship.command.js';
 
 @Injectable()
 export class RevokeRelationshipHandler {
-  constructor(
-    @Inject(AUTHORIZATION_PROVIDER)
-    private readonly authorizationProvider: AuthorizationProvider,
-  ) {}
+  constructor(private readonly authorizationProvider: AuthorizationProvider) {}
 
   async handle(command: RevokeRelationshipCommand): Promise<void> {
     await this.authorizationProvider.revoke({

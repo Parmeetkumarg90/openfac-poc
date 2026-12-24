@@ -1,13 +1,13 @@
 services:
   database:
     image: postgres:16.1-alpine3.18
-    container_name: openfga-poc-db
+    container_name: ${APP_NAME:-openfga-poc}-db
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
       POSTGRES_DB: ${DB_NAME:-openfga_poc}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - database_data:/var/lib/postgresql/data
     networks:
@@ -15,7 +15,7 @@ services:
 
   openfga-migrate:
     image: openfga/openfga:latest
-    container_name: openfga-poc-migrate
+    container_name: ${APP_NAME:-openfga-poc}-migrate
     command: migrate
     environment:
       OPENFGA_DATASTORE_ENGINE: postgres
@@ -27,17 +27,18 @@ services:
 
   openfga:
     image: openfga/openfga:latest
-    container_name: openfga-poc
+    container_name: ${APP_NAME:-openfga-poc}
     command: run
     environment:
       OPENFGA_DATASTORE_ENGINE: postgres
       OPENFGA_DATASTORE_URI: postgres://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@database:5432/${DB_NAME:-openfga_poc}?sslmode=disable
-      OPENFGA_PLAYGROUND_ENABLED: "true"
+      OPENFGA_PLAYGROUND_ENABLED: ${FGA_PLAYGROUND_ENABLED:-true}
+      OPENFGA_PLAYGROUND_ADDR: 0.0.0.0:3000
       OPENFGA_HTTP_ADDR: 0.0.0.0:8080
     ports:
-      - "8090:8080"   # OpenFGA HTTP API
-      - "8091:8081"   # OpenFGA gRPC
-      - "3006:3000"   # OpenFGA Playground
+      - "${FGA_HTTP_PORT:-8090}:8080"
+      - "${FGA_GRPC_PORT:-8091}:8081"
+      - "${FGA_PLAYGROUND_PORT:-3006}:3000"
     depends_on:
       openfga-migrate:
         condition: service_completed_successfully
@@ -48,13 +49,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: openfga-poc-backend
+    container_name: ${APP_NAME:-openfga-poc}-backend
     env_file:
       - .env
     tty: true
     stdin_open: true
-    environment:
-      FGA_API_URL: http://openfga:8080
     ports:
       - "${PORT:-3001}:${PORT:-3001}"
     volumes:

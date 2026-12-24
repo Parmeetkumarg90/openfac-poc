@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthorizationProvider } from '../shared/domain/authorization/authorization-provider.interface.js';
 import { CheckPermissionController } from './features/check-permission/check-permission.controller.js';
 import { CheckPermissionHandler } from './features/check-permission/check-permission.handler.js';
 import { GrantRelationshipController } from './features/grant-relationship/grant-relationship.controller.js';
@@ -6,7 +7,6 @@ import { GrantRelationshipHandler } from './features/grant-relationship/grant-re
 import { RevokeRelationshipController } from './features/revoke-relationship/revoke-relationship.controller.js';
 import { RevokeRelationshipHandler } from './features/revoke-relationship/revoke-relationship.handler.js';
 import { OpenFgaService } from './infrastructure/openfga/openfga.service.js';
-import { AUTHORIZATION_PROVIDER } from '../shared/domain/authorization/authorization-provider.interface.js';
 
 @Module({
   controllers: [
@@ -15,15 +15,14 @@ import { AUTHORIZATION_PROVIDER } from '../shared/domain/authorization/authoriza
     CheckPermissionController,
   ],
   providers: [
-    OpenFgaService,
     {
-      provide: AUTHORIZATION_PROVIDER,
-      useExisting: OpenFgaService,
+      provide: AuthorizationProvider,
+      useClass: OpenFgaService,
     },
     GrantRelationshipHandler,
     RevokeRelationshipHandler,
     CheckPermissionHandler,
   ],
-  exports: [AUTHORIZATION_PROVIDER],
+  exports: [AuthorizationProvider],
 })
 export class IdentityModule {}

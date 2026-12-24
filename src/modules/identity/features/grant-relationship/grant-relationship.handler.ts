@@ -1,16 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
-import {
-  AUTHORIZATION_PROVIDER,
-  type AuthorizationProvider,
-} from '../../../shared/domain/authorization/authorization-provider.interface.js';
+import { Injectable } from '@nestjs/common';
+import { AuthorizationProvider } from '../../../shared/domain/authorization/authorization-provider.interface.js';
 import { GrantRelationshipCommand } from './grant-relationship.command.js';
 
 @Injectable()
 export class GrantRelationshipHandler {
-  constructor(
-    @Inject(AUTHORIZATION_PROVIDER)
-    private readonly authorizationProvider: AuthorizationProvider,
-  ) {}
+  constructor(private readonly authorizationProvider: AuthorizationProvider) {}
 
   async handle(command: GrantRelationshipCommand): Promise<void> {
     await this.authorizationProvider.grant({
